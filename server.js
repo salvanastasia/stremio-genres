@@ -8,6 +8,7 @@ const { GENRES, ORDER, DEFAULTS, LABEL_TO_KEY, norm } = require('./lib/genres');
 const { getIndex, PAGE } = require('./lib/aggregator');
 const account = require('./lib/stremio-account');
 const tmdb = require('./lib/tmdb');
+const store = require('./lib/store');
 const { getMeta } = require('./lib/meta');
 const cast = require('./lib/cast');
 const pkg = require('./package.json');
@@ -241,7 +242,7 @@ const server = http.createServer(async (req, res) => {
       const data = await getIndex(cfgKey(cfg), cfg);
       const counts = {};
       for (const t of ['movie', 'series']) for (const [k, v] of Object.entries(data.index[t])) counts[`${t}.${k}`] = v.length;
-      return send(res, 200, { ...data.stats, tmdb: await tmdb.check(), counts });
+      return send(res, 200, { ...data.stats, tmdb: await tmdb.check(), cache: store.info(), counts });
     }
 
     if (parts[0] === 'catalog' && parts.length >= 3) {
@@ -271,6 +272,9 @@ const server = http.createServer(async (req, res) => {
 });
 
 if (require.main === module) {
+  // Prima dello spegnimento salva i titoli appena raccolti
+  process.on('SIGTERM', () => store.save().finally(() => process.exit(0)));
+  store.ready().then(() => console.log('Archivio titoli:', JSON.stringify(store.info())));
   server.listen(PORT, () => console.log(`Addon "Generi" su http://127.0.0.1:${PORT}/configure`));
 }
 

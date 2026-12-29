@@ -58,6 +58,12 @@ Senza la chiave l'addon funziona normalmente con i testi originali. In `/status`
 
 Variabile opzionale: `DEFAULT_ADDONS` (link separati da virgola proposti nella pagina di configurazione).
 
+## Archivio dei titoli (meno richieste)
+
+Trama e genere di ogni titolo vengono chiesti una volta sola e poi riusati: si ricontrollano dopo circa 30 giorni, o circa 3 se la trama italiana manca ancora. I cataloghi si rileggono ogni 6 ore, perché è così che si scoprono i titoli nuovi.
+
+Di base l'archivio sta in memoria e si perde quando il server si riavvia. Impostando `REDIS_URL` (es. un Key Value di Render nella stessa regione) sopravvive agli spegnimenti. In `/status` il campo `cache` mostra i titoli in archivio, le risposte riusate (`fromCache`) e quelle richieste (`requested`).
+
 ## Endpoint
 
 | Percorso | Uso |
